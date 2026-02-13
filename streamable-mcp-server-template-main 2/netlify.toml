@@ -1,0 +1,7 @@
+[build]
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/linkedin"
+  to = "/.netlify/functions/linkedin-profiles"
+  status = 200

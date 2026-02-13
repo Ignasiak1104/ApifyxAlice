@@ -254,3 +254,27 @@ export const sharedTools: RegisteredTool[] = [
 ## License
 
 MIT
+
+
+## Netlify endpoint for LinkedIn data from Apify
+
+Dodany został endpoint serverless pod Netlify:
+- `POST /api/linkedin`
+- Funkcja: `netlify/functions/linkedin-profiles.mjs`
+
+### Konfiguracja na Netlify
+1. Ustaw zmienną środowiskową `APIFY_TOKEN` (bezpośrednio w panelu Netlify).
+2. Deploy repo (plik `netlify.toml` już mapuje endpoint).
+3. Wywołaj endpoint z JSON-em:
+
+```bash
+curl -X POST https://TWOJA-APP.netlify.app/api/linkedin   -H 'content-type: application/json'   -d '{
+    "profileUrls": [
+      "https://www.linkedin.com/in/example-1/",
+      "https://www.linkedin.com/in/example-2/"
+    ],
+    "maxItems": 2
+  }'
+```
+
+Endpoint uruchamia aktora `pratikdani~linkedin-people-profile-scraper`, czeka aż run zakończy się sukcesem i zwraca rekordy z datasetu.
