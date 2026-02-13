@@ -254,3 +254,38 @@ export const sharedTools: RegisteredTool[] = [
 ## License
 
 MIT
+
+
+## Netlify endpoint for LinkedIn data from Apify
+
+Dodany został endpoint serverless pod Netlify:
+- `POST /api/linkedin` (JSON body)
+- `GET /api/linkedin?url=<linkedin_url>&maxItems=1` (wygodne pod narzędzia, które wymagają samego URL)
+- Funkcja: `netlify/functions/linkedin-profiles.mjs`
+
+### Konfiguracja na Netlify
+1. Ustaw zmienną środowiskową `APIFY_TOKEN` (bezpośrednio w panelu Netlify).
+2. Deploy repo (plik `netlify.toml` już mapuje endpoint).
+3. Wywołaj endpoint z JSON-em:
+
+```bash
+curl -X POST https://TWOJA-APP.netlify.app/api/linkedin   -H 'content-type: application/json'   -d '{
+    "profileUrls": [
+      "https://www.linkedin.com/in/example-1/",
+      "https://www.linkedin.com/in/example-2/"
+    ],
+    "maxItems": 2
+  }'
+```
+
+Endpoint uruchamia aktora `pratikdani~linkedin-people-profile-scraper`, czeka aż run zakończy się sukcesem i zwraca rekordy z datasetu.
+
+### Integracja z Alice AI (URL endpointu)
+Jeśli w Alice AI możesz podać tylko URL endpointu, użyj metody GET:
+
+```text
+https://TWOJA-APP.netlify.app/api/linkedin?url=https://www.linkedin.com/in/example-1/&maxItems=1
+```
+
+Wtedy Alice AI wywołuje sam adres, a serwer pobiera dane z Apify i zwraca JSON.
+
