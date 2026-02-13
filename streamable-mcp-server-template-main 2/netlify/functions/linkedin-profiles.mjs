@@ -35,7 +35,28 @@ const normalizeUrls = (urls) => {
     .filter(Boolean);
 };
 
-const getRunInput = (input) => {
+const getInputFromQuery = (event) => {
+  const query = event.queryStringParameters ?? {};
+  const singleUrl = typeof query.url === 'string' ? query.url.trim() : '';
+
+  if (!singleUrl) {
+    return {
+      error: 'Dla GET podaj parametr query: ?url=https://www.linkedin.com/in/twoj-profil/',
+    };
+  }
+
+  const maxItemsRaw = Number(query.maxItems);
+  const maxItems = Number.isFinite(maxItemsRaw) && maxItemsRaw > 0 ? maxItemsRaw : 1;
+
+  return {
+    payload: {
+      profileUrls: [singleUrl],
+      maxItems,
+    },
+  };
+};
+
+const getRunInputFromBody = (input) => {
   const profileUrls = normalizeUrls(input.profileUrls ?? input.urls ?? input.linkedinUrls);
 
   if (profileUrls.length === 0) {
@@ -113,8 +134,8 @@ const getDatasetItems = async (token, datasetId) => {
 };
 
 export const handler = async (event) => {
-  if (event.httpMethod !== 'POST') {
-    return jsonResponse(405, { error: 'Dozwolona jest tylko metoda POST.' });
+  if (!['POST', 'GET'].includes(event.httpMethod)) {
+    return jsonResponse(405, { error: 'Dozwolone metody: GET i POST.' });
   }
 
   const token = process.env.APIFY_TOKEN;
@@ -123,13 +144,21 @@ export const handler = async (event) => {
     return jsonResponse(500, { error: 'Brakuje zmiennej środowiskowej APIFY_TOKEN.' });
   }
 
-  const input = getInput(event);
+  let runInput;
 
-  if (input === null) {
-    return jsonResponse(400, { error: 'Body musi być poprawnym JSON-em.' });
+  if (event.httpMethod === 'GET') {
+    runInput = getInputFromQuery(event);
+  } else {
+    const input = getInput(event);
+
+    if (input === null) {
+      return jsonResponse(400, { error: 'Body musi być poprawnym JSON-em.' });
+    }
+
+    runInput = getRunInputFromBody(input);
   }
 
-  const { payload, error } = getRunInput(input);
+  const { payload, error } = runInput;
 
   if (error) {
     return jsonResponse(400, { error });
